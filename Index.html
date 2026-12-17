@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12142A">
+<title>Last Seen: a love story told in messages</title>
+<meta name="description" content="A love story told in messages.">
+<style>:root {
+  --night-1: #12142A;
+  --night-2: #261E4C;
+  --tobi: #2E3170;
+  --amara: #F4A8B8;
+  --lavender: #B9B3F2;
+  --cream: #F7F1EE;
+  --ink: #1A1A3A;
+  --glass: rgba(18, 20, 42, 0.72);
+  --muted: #C9C5DA;
+  --bubble-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+  font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--cream);
+  background: var(--night-1);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --night-1: #F6F2FB;
+  --night-2: #E6E0F5;
+  --glass: rgba(255, 255, 255, 0.82);
+  --muted: #68647C;
+  --ink: #1A1A3A;
+  --cream: #24243C;
+  --bubble-shadow: 0 8px 24px rgba(55, 44, 90, 0.12);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { min-height: 100%; }
+body {
+  margin: 0;
+  min-width: 320px;
+  background: linear-gradient(145deg, var(--night-1), var(--night-2));
+  background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--lavender);
+  outline-offset: 3px;
+}
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.app-shell {
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  position: relative;
+}
+.landing, .end-screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.theme-toggle {
+  position: absolute;
+  right: 18px;
+  top: max(16px, env(safe-area-inset-top));
+  z-index: 20;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(185, 179, 242, 0.24);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--lavender);
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+}
+.cover-art {
+  width: 210px;
+  height: 210px;
+  margin: 22px 0 20px;
+  border-radius: 46% 54% 48% 52%;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 60% 38%, rgba(244,168,184,.4), transparent 28%), linear-gradient(145deg, #282455, #171934);
+  box-shadow: 0 30px 80px rgba(11, 11, 35, .38), inset 0 0 40px rgba(185,179,242,.12);
+}
+:root[data-theme="light"] .cover-art { background: linear-gradient(145deg, #ddd7f3, #f8eef1); }
+.cover-orb { position: absolute; border-radius: 50%; filter: blur(1px); }
+.orb-one { width: 88px; height: 88px; background: rgba(244,168,184,.32); top: 18px; right: -22px; }
+.orb-two { width: 64px; height: 64px; background: rgba(185,179,242,.18); bottom: 2px; left: -12px; }
+.cover-phone {
+  position: absolute;
+  width: 112px;
+  height: 165px;
+  left: 49px;
+  top: 24px;
+  border: 7px solid #0D0F22;
+  border-radius: 24px;
+  background: #1D2047;
+  box-shadow: 0 16px 30px rgba(0,0,0,.28);
+  transform: rotate(-4deg);
+}
+.cover-notch { width: 38px; height: 7px; border-radius: 0 0 7px 7px; background:#0D0F22; margin: 0 auto; }
+.cover-bubble { position: absolute; width: 78px; border-radius: 12px; padding: 8px 6px; font-size: 8px; }
+.cover-bubble.left { left: 6px; top: 48px; background: var(--tobi); color: white; }
+.cover-bubble.right { right: 5px; bottom: 32px; background: var(--amara); color: var(--ink); }
+.eyebrow { margin: 0 0 8px; color: var(--lavender); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+h1 { margin: 0; font-family: "Lora", Georgia, serif; font-style: italic; font-size: clamp(44px, 12vw, 66px); line-height: .95; }
+.tagline { max-width: 280px; margin: 16px 0 24px; color: var(--muted); font-size: 14px; }
+.landing-actions { display: flex; width: min(100%, 340px); gap: 10px; }
+.primary-button, .secondary-button {
+  min-height: 52px;
+  border-radius: 16px;
+  border: 0;
+  font-weight: 600;
+}
+.primary-button { flex: 1; color: var(--ink); background: var(--amara); box-shadow: 0 12px 30px rgba(244,168,184,.18); }
+.secondary-button { flex: 1; color: var(--lavender); background: rgba(185,179,242,.12); border: 1px solid rgba(185,179,242,.18); }
+.chapter-list { width: min(100%, 440px); margin: 28px 0 30px; display: grid; gap: 8px; }
+.chapter-row {
+  width: 100%;
+  min-height: 58px;
+  border: 1px solid rgba(185,179,242,.12);
+  border-radius: 16px;
+  background: rgba(255,255,255,.035);
+  color: var(--cream);
+  display: grid;
+  grid-template-columns: 42px 1fr 24px;
+  align-items: center;
+  text-align: left;
+  padding: 8px 14px;
+}
+.chapter-row.completed { border-color: rgba(244,168,184,.28); }
+.chapter-number { color: var(--lavender); font-size: 12px; }
+.chapter-name { font-family: "Lora", Georgia, serif; font-style: italic; }
+.chapter-row svg { justify-self: end; color: var(--muted); }
+.chapter-check { color: var(--amara); justify-self: end; font-weight: 700; }
+footer { margin-top: auto; max-width: 300px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+
+.reader-shell { max-width: 620px; }
+.reader { min-height: 100dvh; display: grid; grid-template-rows: auto auto auto 1fr auto; background: linear-gradient(180deg, rgba(18,20,42,.18), rgba(38,30,76,.28)); }
+.chat-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  min-height: 72px;
+  padding: max(10px, env(safe-area-inset-top)) 64px 10px 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(185,179,242,.10);
+  box-shadow: 0 8px 30px rgba(18,20,42,.10);
+}
+.back-button {
+  position: absolute;
+  left: 8px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--cream);
+  font-size: 38px;
+  line-height: 24px;
+}
+.avatar { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 50%; display:grid; place-items:center; background: linear-gradient(145deg,var(--amara),var(--lavender)); color:var(--ink); font-family:"Lora",Georgia,serif; font-weight:700; position:relative; }
+.avatar span { position:absolute; right:0; bottom:2px; width:10px; height:10px; border-radius:50%; background:#68D391; border:2px solid var(--night-1); }
+.chat-person { display:flex; flex-direction:column; min-width:0; }
+.chat-person strong { font-size:14px; }
+.chat-person small { color:#68D391; font-size:10px; min-height:15px; transition:.35s; }
+.chat-person small.online-pop { animation: statusPop .7s ease; }
+.hug-bank {
+  position:absolute; right:104px; top:50%; transform:translateY(-50%);
+  height:36px; min-width:48px; border:1px solid rgba(244,168,184,.18); border-radius:18px;
+  background:rgba(244,168,184,.08); color:var(--amara); display:flex; align-items:center; justify-content:center; gap:5px;
+}
+.hug-bank svg { width:16px; height:16px; fill:rgba(244,168,184,.2); }
+.hug-bank span { font-size:11px; }
+.hug-bank.pulsing { animation: heartBank .45s ease; }
+.floating-heart { position:absolute; left:50%; top:-4px; color:var(--amara); animation: floatHeart .9s ease forwards; font-size:18px; }
+.reader-theme { right:12px; top:50%; transform:translateY(-50%); width:38px; height:38px; }
+.chapter-bar { min-height:48px; display:flex; align-items:center; justify-content:space-between; padding:8px 16px; color:var(--muted); font-size:11px; border-bottom:1px solid rgba(185,179,242,.08); }
+.chapter-bar strong { font-family:"Lora",Georgia,serif; font-style:italic; color:var(--lavender); font-size:13px; }
+.controls { height:42px; display:flex; align-items:center; justify-content:flex-end; gap:12px; padding:6px 12px; }
+.skip-control { margin-right:auto; display:flex; align-items:center; gap:6px; color:var(--muted); font-size:11px; }
+.skip-control input { accent-color:var(--amara); }
+.reveal-all { border:0; background:transparent; color:var(--lavender); font-size:11px; }
+.chat-scroll {
+  height: calc(100dvh - 234px);
+  min-height: 320px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:12px 12px 28px;
+  scroll-behavior:smooth;
+  scrollbar-width:thin;
+}
+.reveal-cue { text-align:center; color:var(--muted); font-size:10px; margin:10px 0; animation: cuePulse 2s ease infinite; }
+.reveal-cue.hidden { display:none; }
+.story-card {
+  max-width: 290px;
+  margin: 18px auto;
+  padding: 12px 16px;
+  text-align:center;
+  color:var(--muted);
+  font-family:"Lora",Georgia,serif;
+  font-style:italic;
+  font-size:12px;
+  line-height:1.7;
+  border-radius:14px;
+  background:rgba(185,179,242,.055);
+  animation: itemIn .35s ease both;
+}
+.message-row { display:flex; width:100%; margin:7px 0; animation:itemIn .28s ease both; }
+.message-row.tobi { justify-content:flex-start; }
+.message-row.amara { justify-content:flex-end; }
+.bubble {
+  max-width:min(78%, 390px);
+  min-width:74px;
+  position:relative;
+  padding:9px 10px 6px;
+  border-radius:15px;
+  box-shadow:var(--bubble-shadow);
+  font-size:13px;
+  line-height:1.45;
+  word-break:break-word;
+}
+.message-row.tobi .bubble { background:var(--tobi); color:var(--cream); border-bottom-left-radius:5px; }
+.message-row.amara .bubble { background:var(--amara); color:var(--ink); border-bottom-right-radius:5px; }
+.bubble-meta { min-height:14px; display:flex; justify-content:flex-end; align-items:center; gap:5px; margin-top:3px; font-size:8px; opacity:.72; }
+.bubble-meta time { white-space:nowrap; }
+.ticks { letter-spacing:-3px; padding-right:3px; color:#75A7FF; }
+.four-glow { filter: drop-shadow(0 0 8px rgba(244,168,184,.2)); }
+.four-highlight {
+  border-radius: 15px;
+  box-shadow: 0 0 26px rgba(244,168,184,.28);
+  animation: fourFlash 1.4s ease both;
+}
+.four-bubble { cursor:pointer; }
+.special-card { margin:-3px 0 10px; max-width:390px; padding:10px 14px; border:1px solid rgba(244,168,184,.22); border-radius:14px; background:rgba(244,168,184,.09); color:var(--lavender); font-family:"Lora",Georgia,serif; font-style:italic; font-size:12px; animation:itemIn .35s ease both; }
+.typing-row { width:56px; height:34px; display:flex; align-items:center; justify-content:center; gap:4px; margin:7px 0; border-radius:16px 16px 16px 5px; background:var(--tobi); }
+.typing-row.amara { margin-left:auto; background:var(--amara); border-radius:16px 16px 5px 16px; }
+.typing-dot { width:5px; height:5px; border-radius:50%; background:var(--cream); opacity:.7; animation:typing 1s ease infinite; }
+.typing-row.amara .typing-dot { background:var(--ink); }
+.typing-dot:nth-child(2) { animation-delay:.14s; }
+.typing-dot:nth-child(3) { animation-delay:.28s; }
+.notification-card { width:260px; margin:14px auto; padding:12px 14px; border-radius:16px; background:rgba(247,241,238,.96); color:#1A1A3A; box-shadow:0 16px 50px rgba(0,0,0,.24); text-align:left; animation:itemIn .35s ease both; }
+.notification-card .notice-label { font-size:8px; letter-spacing:.12em; color:#77728A; margin-bottom:4px; }
+.notification-card strong { display:block; font-size:12px; }
+.notification-card button { float:right; margin-top:-18px; border:0; background:transparent; color:#5C57A7; font-weight:700; }
+.reader-footer { min-height:58px; display:flex; align-items:center; justify-content:center; padding:6px 12px max(8px,env(safe-area-inset-bottom)); }
+.next-chapter { min-height:46px; width:min(100%,380px); border:0; border-radius:14px; background:var(--lavender); color:var(--ink); font-weight:600; display:flex; align-items:center; justify-content:center; gap:6px; }
+.next-chapter svg { width:16px; height:16px; }
+
+.end-screen { justify-content:center; padding-top:max(70px,env(safe-area-inset-top)); }
+.end-heart { width:64px; height:64px; margin:0 auto 18px; border-radius:50%; display:grid; place-items:center; color:var(--amara); background:rgba(244,168,184,.10); box-shadow:0 0 40px rgba(244,168,184,.15); }
+.end-heart svg { width:30px; height:30px; fill:rgba(244,168,184,.18); }
+.end-screen h1 { font-size:54px; }
+.end-notice { margin:28px auto 18px; float:none; }
+.end-notice button { margin-top:8px; width:100%; height:36px; float:none; border-radius:10px; background:rgba(92,87,167,.08); }
+.stats { display:grid; grid-template-columns:1fr 1fr; width:min(100%,340px); gap:10px; margin:8px 0 18px; }
+.stats div { min-height:82px; border:1px solid rgba(185,179,242,.12); border-radius:16px; display:flex; flex-direction:column; justify-content:center; background:rgba(255,255,255,.035); }
+.stats strong { font-family:"Lora",Georgia,serif; font-size:26px; color:var(--lavender); }
+.stats span { color:var(--muted); font-size:10px; }
+.replay-button { max-width:340px; flex:none; display:flex; align-items:center; justify-content:center; gap:8px; }
+.replay-button svg { width:18px; height:18px; }
+.credit { margin:18px 0 12px; color:var(--lavender); font-family:"Lora",Georgia,serif; font-style:italic; font-size:12px; }
+
+@keyframes typing { 0%,60%,100%{transform:translateY(0);opacity:.5} 30%{transform:translateY(-4px);opacity:1} }
+@keyframes itemIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes cuePulse { 50%{opacity:.45} }
+@keyframes heartBank { 50%{transform:translateY(-50%) scale(1.12)} }
+@keyframes floatHeart { 0%{opacity:0;transform:translate(-50%,8px) scale(.7)} 30%{opacity:1} 100%{opacity:0;transform:translate(-50%,-38px) scale(1.15)} }
+@keyframes statusPop { 50%{color:var(--amara);transform:scale(1.06)} }
+@keyframes fourFlash { 0%,100%{box-shadow:0 0 26px rgba(244,168,184,.28)} 50%{box-shadow:0 0 42px rgba(244,168,184,.48)} }
+
+@media (min-width: 700px) {
+  .app-shell { border-left:1px solid rgba(185,179,242,.08); border-right:1px solid rgba(185,179,242,.08); }
+  .chat-scroll { padding-left:24px; padding-right:24px; }
+  .bubble { font-size:14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+
+const chapters = [{"title":"Resend Last Messages","items":[{"type":"narration","text":"Tobi's charger died at 8:01 p.m., which was exactly the kind of timing his day had been building toward."},{"type":"narration","text":"He held the dead cable up to the light, as if staring at it might revive it. Nothing."},{"type":"narration","text":"Earlier, he had opened his laptop at work to a queue of tickets longer than his patience, and by afternoon he had stopped feeling like a person and started feeling like a ticket himself. Assigned to: Tobi. Status: tired."},{"type":"narration","text":"His phone sat at four percent. Four percent was enough for one conversation, if he chose carefully."},{"type":"narration","text":"He already knew who it would be."},{"type":"narration","text":"Amara had been awake for exactly eleven minutes when her phone lit up with a message she could not make sense of."},{"type":"narration","text":"Resend last messages?"},{"type":"event","name":"notification","text":"Resend last messages?"},{"type":"narration","text":"She tapped it away and opened her chat with Tobi."},{"type":"msg","from":"amara","text":"I just woke upppp","time":"18:40"},{"type":"msg","from":"amara","text":"I WON. Victory at last!!!","time":"18:40"},{"type":"narration","text":"She did not explain what she had won."},{"type":"msg","from":"tobi","text":"Im happy for you (neutrally) 🙂","time":"18:43"},{"type":"msg","from":"amara","text":"Wow. The enthusiasm.","time":"18:43"},{"type":"msg","from":"amara","text":"How was your day??","time":"18:43"},{"type":"msg","from":"tobi","text":"I dont know. Ive been feeling discouraged","time":"18:45"},{"type":"msg","from":"amara","text":"About work?","time":"18:45"},{"type":"msg","from":"tobi","text":"Life in general honestly 🤣","time":"18:46"},{"type":"narration","text":"The laughing emoji did not fool her."},{"type":"msg","from":"amara","text":"Do you need a break?","time":"18:47"},{"type":"msg","from":"tobi","text":"Nooo. One good sleep and I'll be fine.","time":"18:47"},{"type":"msg","from":"amara","text":"You need like ten hours of sleep.","time":"18:47"},{"type":"msg","from":"tobi","text":"My body no go gree. Also, perfect night for my charger to spoil.","time":"18:48"},{"type":"narration","text":"At 8:20 Amara sat on her bed, scrolling without reading."},{"type":"msg","from":"amara","text":"Tobiiiiii. I am so close to tears.","time":"20:20"},{"type":"msg","from":"amara","text":"Today has to be the worst day this month. My cousin just factory reset my other phone. My school mail, everything, gone.","time":"20:20"},{"type":"msg","from":"tobi","text":"No wayyy 😭 I am so sorry.","time":"20:21"},{"type":"msg","from":"tobi","text":"And the month just started. Forget October ooo.","time":"20:21"},{"type":"msg","from":"amara","text":"I just want to sleep.","time":"20:22"},{"type":"msg","from":"tobi","text":"Please do. Today is not a good day at all.","time":"20:22"},{"type":"narration","text":"Today is not a good day at all. Not hers. Not his. Just today."},{"type":"msg","from":"amara","text":"To make myself feel better, I'll believe someone out there is having a worse day.","time":"20:23"},{"type":"narration","text":"Tobi sat very still. Her words made his day survivable."},{"type":"msg","from":"tobi","text":"You know what? This just made me feel better. Thank you.","time":"20:24"},{"type":"msg","from":"amara","text":"You're welcome 😌","time":"20:25"},{"type":"narration","text":"Tobi looked at it for much longer than a two-word message deserved."}]},{"title":"Eko Hustle","items":[{"type":"narration","text":"By Saturday, Amara had a new problem. The game was on every video on her feed."},{"type":"narration","text":"Eko Hustle. A little Lagos life simulator where you picked a personality, got a flat, hustled for money, and visited other players' houses."},{"type":"msg","from":"amara","text":"I'm running away from this game.","time":"11:02"},{"type":"msg","from":"tobi","text":"Don't. It's fun like mad. A friend introduced me.","time":"11:02"},{"type":"msg","from":"amara","text":"I had an addiction issue with the other one that looked like this.","time":"11:03"},{"type":"msg","from":"tobi","text":"You won't with this one. I promise 🌚","time":"11:03"},{"type":"narration","text":"Within the hour Amara was a tech girl and foodie with a virtual job, a virtual car and an imaginary father."},{"type":"msg","from":"amara","text":"I already have a house, a car, a job and 500k a month from my imaginary dad.","time":"12:10"},{"type":"msg","from":"tobi","text":"I have 130k. I'm broke. A whole me.","time":"12:11"},{"type":"narration","text":"On Sunday, they were both in church, in different parts of the city."},{"type":"msg","from":"amara","text":"I've reached church.","time":"09:14"},{"type":"msg","from":"tobi","text":"Okay. I sent you offering money.","time":"09:14"},{"type":"msg","from":"amara","text":"100k for offering??","time":"09:15"},{"type":"msg","from":"tobi","text":"Yes 🌚","time":"09:15"},{"type":"narration","text":"It was game money. It still made her laugh so hard that the woman in front turned to look."},{"type":"msg","from":"amara","text":"I'm negotiating to leave by twelve.","time":"10:52"},{"type":"msg","from":"tobi","text":"I'll pray for you here too 🙏","time":"10:52"},{"type":"narration","text":"Somewhere in the middle of it, Tobi mentioned that he wrote."},{"type":"msg","from":"tobi","text":"I have a story, actually. On Wattpad. It's called Salt and Embers.","time":"14:20"},{"type":"msg","from":"tobi","text":"It's not dead yet. I've started a lot of things in the last three or four years.","time":"14:21"},{"type":"msg","from":"amara","text":"Wow. That's huge. How did it go?","time":"14:22"},{"type":"msg","from":"tobi","text":"It didn't go according to plan.","time":"14:22"},{"type":"msg","from":"amara","text":"A loss for them.","time":"14:23"},{"type":"msg","from":"tobi","text":"Isn't Substack saturated?","time":"14:30"},{"type":"msg","from":"amara","text":"Not really. It's a calm space. You can post your stories there.","time":"14:31"}]},{"title":"Kunle Lives","items":[{"type":"narration","text":"On the eleventh of October, Tobi sent her three chapters in a row."},{"type":"narration","text":"Salt and Embers had a heroine named Kunle who had been shot in the second act."},{"type":"msg","from":"tobi","text":"I have something you want.","time":"13:00"},{"type":"msg","from":"amara","text":"When is it dropping?","time":"13:01"},{"type":"msg","from":"tobi","text":"Three more chapters and I'm done.","time":"13:01"},{"type":"narration","text":"She read them standing in a queue, in a cafe, then on a bench outside it."},{"type":"msg","from":"amara","text":"KUNLE IS ALIVE????","time":"13:06"},{"type":"msg","from":"tobi","text":"Wait until you read the last three.","time":"13:07"},{"type":"msg","from":"amara","text":"Why would she collapse at such a critical moment 😑","time":"13:08"},{"type":"msg","from":"tobi","text":"Blood loss, obviously.","time":"13:08"},{"type":"msg","from":"amara","text":"And her brother just appeared.","time":"13:09"},{"type":"msg","from":"amara","text":"HER EYES OPENED.","time":"13:10"},{"type":"msg","from":"amara","text":"Yesssss. Yessss. YESSSSSSSS.","time":"13:10"},{"type":"msg","from":"amara","text":"My girl is crying 😭","time":"13:11"},{"type":"narration","text":"Tobi grinned so widely at his desk that a colleague asked what was wrong with him."},{"type":"narration","text":"He had spent four years writing into a silence."},{"type":"msg","from":"amara","text":"I'm going to crash out first.","time":"14:30"},{"type":"msg","from":"tobi","text":"You've got this.","time":"14:31"},{"type":"msg","from":"amara","text":"You don't know that.","time":"14:31"},{"type":"msg","from":"tobi","text":"I know you cried over a fictional woman bleeding on a warehouse floor. A defence panel is nothing.","time":"14:32"},{"type":"narration","text":"They traded each other's weaknesses like currency."}]},{"title":"The Quiet Weeks","items":[{"type":"narration","text":"Mid-October went quiet. It was not a fight. Nothing so dramatic."},{"type":"narration","text":"Their messages thinned."},{"type":"msg","from":"tobi","text":"Hi, good morning. I'm so sorry about yesterday. How are you now?","time":"07:12"},{"type":"msg","from":"amara","text":"How are you??","time":"11:42"},{"type":"narration","text":"Then, on the twenty-second, Amara texted a full paragraph."},{"type":"msg","from":"amara","text":"Let's start from six last evening. My friends and I went to the supermarket for prawn crackers.","time":"18:01"},{"type":"msg","from":"amara","text":"The first batch was fine. The second batch was where the trouble started.","time":"18:01"},{"type":"msg","from":"amara","text":"I was rushed to the bathroom. I soaked my feet in water. In summary, yesterday was the second worst day of my life.","time":"18:02"},{"type":"msg","from":"tobi","text":"Sorry, I was driving. I'm so sorry 😭","time":"21:04"},{"type":"msg","from":"amara","text":"I'm home now.","time":"21:05"},{"type":"msg","from":"tobi","text":"Have you eaten?","time":"21:05"},{"type":"msg","from":"amara","text":"Lunch, yes. Dinner, no.","time":"21:06"},{"type":"msg","from":"tobi","text":"Eat something. Please.","time":"21:06"},{"type":"narration","text":"It was the first long conversation in a week."},{"type":"msg","from":"amara","text":"Do you know I'm lowkey becoming Kunle? Except it's my feet and not her arm.","time":"22:01"},{"type":"msg","from":"tobi","text":"You're recovering. She survived. You will too.","time":"22:02"},{"type":"msg","from":"amara","text":"I like that you remember her.","time":"22:02"},{"type":"msg","from":"tobi","text":"I made her. I never forget her.","time":"22:03"},{"type":"narration","text":"He did not delete the two words."},{"type":"msg","from":"tobi","text":"I miss you.","time":"17:34"},{"type":"narration","text":"For the first time in his life Tobi had said something plainly."},{"type":"msg","from":"amara","text":"I miss you too, Tobi.","time":"17:54"}]},{"title":"Scrumptious","items":[{"type":"narration","text":"It started as a joke."},{"type":"msg","from":"tobi","text":"Good morning, my scrumptious, beautiful, majestic, smart, magical, glorious baby.","time":"08:01"},{"type":"narration","text":"Amara stared at it for a full minute."},{"type":"msg","from":"amara","text":"Who is baby?","time":"08:02"},{"type":"msg","from":"tobi","text":"You, obviously. Is there a problem?","time":"08:02"},{"type":"msg","from":"amara","text":"No problem. I'm just reading it again.","time":"08:03"},{"type":"narration","text":"She read it eleven times."},{"type":"narration","text":"By the end of that week, they were sending voice notes in the evenings."},{"type":"narration","text":"They began owing each other hugs."},{"type":"msg","from":"tobi","text":"I want ice cream, Pringles and a hug.","time":"20:10"},{"type":"msg","from":"amara","text":"You need to sleep.","time":"20:11"},{"type":"narration","text":"By the twenty-fifth, they were sending three hundred messages a day."},{"type":"narration","text":"By the first of December, five hundred."},{"type":"msg","from":"amara","text":"Hiii baby. Welcome to December. 🤭 It is my special honour to welcome my baby to a new month.","time":"00:00"}]},{"title":"The Story","items":[{"type":"narration","text":"On the second of December, Tobi asked a question that seemed completely harmless."},{"type":"msg","from":"tobi","text":"Do you like the colour pink?","time":"19:20"},{"type":"msg","from":"amara","text":"What kind of question is that?","time":"19:20"},{"type":"msg","from":"tobi","text":"Just curious.","time":"19:21"},{"type":"narration","text":"It was not a chapter of Salt and Embers. It was a different story."},{"type":"narration","text":"The story went out early, at 1:27 a.m."},{"type":"narration","text":"A single message appeared. A link. A title. A line from the boy to the girl."},{"type":"msg","from":"amara","text":"Is this why you asked if I liked pink?","time":"1:35 a.m."},{"type":"msg","from":"amara","text":"I've probably read this ten times already. Is that weird?","time":"1:47 a.m."},{"type":"msg","from":"amara","text":"I like talking to you too, Tobi.","time":"1:47 a.m."},{"type":"msg","from":"amara","text":"Can I have a little time to process this? Don't give me too much time, though.","time":"2:10 a.m."},{"type":"msg","from":"amara","text":"If I were to ask you to be my boyfriend... would you write another story? How long would it be?","time":"2:21 a.m."},{"type":"narration","text":"She stopped. Typed again. Deleted. Typed again."},{"type":"msg","from":"amara","text":"I'm already overthinking.","time":"2:22 a.m."},{"type":"msg","from":"amara","text":"Why did I send this?","time":"3:13 a.m."},{"type":"narration","text":"Tobi woke at 4:08 with his heart already racing."},{"type":"msg","from":"tobi","text":"Good morning, baby.","time":"4:08 a.m."},{"type":"msg","from":"tobi","text":"I just woke up.","time":"4:09 a.m."},{"type":"msg","from":"tobi","text":"Oh, no. I wanted to send it with the story. I'm so sorry.","time":"4:10 a.m."},{"type":"msg","from":"tobi","text":"Well. Yes. 🫣","time":"4:11 a.m."},{"type":"msg","from":"tobi","text":"You don't have to reply. I just wanted you to know how I feel about you.","time":"4:20 a.m."},{"type":"msg","from":"tobi","text":"I like you. I like you a lot. I have for a while.","time":"4:27 a.m."},{"type":"msg","from":"amara","text":"Good morning, baby. I'll read it again, the way you planned it.","time":"4:28 a.m."},{"type":"msg","from":"amara","text":"You made my week. 🤭","time":"4:28 a.m."},{"type":"msg","from":"tobi","text":"Call me whatever you want, baby.","time":"4:30 a.m."},{"type":"msg","from":"amara","text":"Okay, baby. 🤍","time":"4:46 a.m."}]},{"title":"Last Seen","items":[{"type":"narration","text":"On the seventh of December, Tobi finally asked the question that had been following him around for days."},{"type":"msg","from":"tobi","text":"Did you start liking me after I called you baby? Or before that?","time":"20:01"},{"type":"msg","from":"amara","text":"Before.","time":"20:02"},{"type":"msg","from":"tobi","text":"Oh. 🫣","time":"20:02"},{"type":"msg","from":"amara","text":"There was this guy who kept texting me. Every day. He always checked up on me.","time":"20:03"},{"type":"msg","from":"tobi","text":"Did it feel disturbing at some point? 😭","time":"20:04"},{"type":"msg","from":"amara","text":"Never.","time":"20:04"},{"type":"msg","from":"tobi","text":"I love you so much. 😭","time":"20:05"},{"type":"narration","text":"Tobi stared at the last answer for a while."},{"type":"msg","from":"amara","text":"How am I going to tell my boyfriend about another man without it being weird 🌚","time":"21:10"},{"type":"msg","from":"tobi","text":"Your boyfriend?","time":"21:11"},{"type":"msg","from":"amara","text":"I didn't mean to say that.","time":"21:11"},{"type":"msg","from":"tobi","text":"Say it again.","time":"21:12"},{"type":"msg","from":"amara","text":"My boyfriend.","time":"21:12"},{"type":"narration","text":"They watched her anime together, a few episodes a night."},{"type":"msg","from":"amara","text":"You're so happy.","time":"14:47"},{"type":"msg","from":"tobi","text":"Yes. You make me happy. 🤭","time":"14:47"},{"type":"msg","from":"amara","text":"Tell them it's because your baby loves you. 🤭","time":"14:48"},{"type":"narration","text":"At 14:47, with the day's last ticket closed, Tobi scrolled to the very top of their chat."},{"type":"msg","from":"tobi","text":"Do you remember the day my charger died?","time":"14:50"},{"type":"msg","from":"amara","text":"The day the universe tried to ruin us both.","time":"14:51"},{"type":"msg","from":"tobi","text":"Best day of my life.","time":"14:51"},{"type":"msg","from":"amara","text":"Please don't say that. My cousin will think she deserves credit for resetting my phone.","time":"14:52"},{"type":"msg","from":"tobi","text":"She does deserve a small thank you.","time":"14:52"},{"type":"msg","from":"amara","text":"Also, baby, I'm putting this on record. You owe me eleven hugs.","time":"14:53"},{"type":"msg","from":"tobi","text":"Eleven??","time":"14:53"},{"type":"msg","from":"amara","text":"Interest.","time":"14:54"},{"type":"msg","from":"tobi","text":"You're charging me interest on hugs?","time":"14:54"},{"type":"msg","from":"amara","text":"I'm a businesswoman. A nepo baby, remember? 😌","time":"14:55"},{"type":"msg","from":"tobi","text":"I'll pay in full. Every single one.","time":"14:55"},{"type":"narration","text":"His chest did the warm thing it had been doing for weeks, the thing he still had no sensible word for."},{"type":"msg","from":"tobi","text":"Have you eaten?","time":"14:56"},{"type":"msg","from":"amara","text":"Yes, baby. Have you?","time":"14:56"},{"type":"msg","from":"tobi","text":"Yes, baby.","time":"14:57"},{"type":"msg","from":"amara","text":"Liar.","time":"14:57"},{"type":"msg","from":"tobi","text":"...Almost.","time":"14:58"},{"type":"msg","from":"amara","text":"Go and eat. I'll be here.","time":"14:58"},{"type":"narration","text":"He was reaching for his lunch box, finally, when the typing dots appeared again. Disappeared. Appeared."},{"type":"msg","from":"amara","text":"Wait.","time":"14:59"},{"type":"msg","from":"amara","text":"Tobi.","time":"14:59"},{"type":"msg","from":"amara","text":"Your colleague just followed me.","time":"15:00"},{"type":"msg","from":"tobi","text":"What colleague?","time":"15:00"},{"type":"msg","from":"amara","text":"The printer one. The \"since when\" one. Funmi. She just requested to follow me on Instagram.","time":"15:01"}]},{"title":"Four","items":[{"type":"narration","text":"Funmi did not say a word until the office had emptied out for the evening."},{"type":"narration","text":"She put an Instagram profile on Tobi's desk."},{"type":"msg","from":"tobi","text":"I need to tell you something and you can't be mad.","time":"19:30"},{"type":"msg","from":"amara","text":"Those words always mean I will be mad.","time":"19:31"},{"type":"msg","from":"tobi","text":"Funmi saw us on Saturday. At the bus stop.","time":"19:31"},{"type":"msg","from":"amara","text":"She WHAT","time":"19:32"},{"type":"msg","from":"tobi","text":"She also found your Instagram through my lock screen.","time":"19:32"},{"type":"msg","from":"amara","text":"I'm going offline.","time":"19:33"},{"type":"msg","from":"amara","text":"Don't talk to me for at least two days. 😡","time":"19:33"},{"type":"msg","from":"tobi","text":"You know I can't do that.","time":"19:34"},{"type":"narration","text":"Later that night, Tobi did something he had been planning all week."},{"type":"msg","from":"tobi","text":"1 to 10. Pick a number.","time":"21:40"},{"type":"msg","from":"amara","text":"Why?","time":"21:41"},{"type":"msg","from":"amara","text":"Pick any one for me. You choose.","time":"21:42"},{"type":"msg","from":"tobi","text":"I want yours. Your go-to number.","time":"21:42"},{"type":"msg","from":"amara","text":"Four.","time":"21:43"},{"type":"narration","text":"Four.","glowEarlier":"true"},{"type":"msg","from":"tobi","text":"Why four?","time":"21:44"},{"type":"msg","from":"amara","text":"I don't know. It's always felt right. Like a number that's allowed to be kind.","time":"21:44"},{"type":"msg","from":"tobi","text":"Amara.","time":"21:45"},{"type":"msg","from":"amara","text":"Yes?","time":"21:45"},{"type":"msg","from":"tobi","text":"You have no idea what you just did.","time":"21:46"},{"type":"msg","from":"amara","text":"Okay, I have to sleep. Goodnight, baby. I love you.","time":"22:01"},{"type":"special","name":"5201314","text":"5201314","time":"22:02","reveals":"520 sounds like 'I love you.' 1314 sounds like 'a lifetime.'"},{"type":"narration","text":"He lay in the glow of his phone, a man who had just said something huge in seven small digits."}]},{"title":"Online","items":[{"type":"narration","text":"On a Wednesday evening, a few days before Christmas, Tobi caught himself doing the thing he swore he would never do again."},{"type":"narration","text":"I just woke upppp."},{"type":"narration","text":"It was strange how far away that felt."},{"type":"narration","text":"Nothing had gone wrong. That was the problem."},{"type":"narration","text":"By six, he was sitting in his car in the dark, engine off, not going anywhere."},{"type":"msg","from":"tobi","text":"Hey. I've been feeling a bit discouraged today.","time":"18:01"},{"type":"msg","from":"amara","text":"Baby. Okay. Tell me.","time":"18:02"},{"type":"msg","from":"tobi","text":"It's nothing. Work. Everything. I'm fine.","time":"18:02"},{"type":"msg","from":"amara","text":"You're allowed to feel it, you know. You don't have to turn it into a joke first.","time":"18:03"},{"type":"msg","from":"amara","text":"I want you to know I'm here. And I'm very proud of you.","time":"18:03"},{"type":"msg","from":"amara","text":"Proud of the work you do, even when nobody says it.","time":"18:04"},{"type":"msg","from":"tobi","text":"You know what? This just made me feel better. Thank you.","time":"18:05"},{"type":"msg","from":"amara","text":"You're welcome 😌","time":"18:05"},{"type":"narration","text":"Tobi laughed out loud, alone in the dark car."},{"type":"narration","text":"That night, close to mid"},{"type":"event","name":"status_online"}]}];
+const $app = document.querySelector('#app');
+const SAFE_KEY = 'last-seen-progress-v1';
+const THEME_KEY = 'last-seen-theme-v1';
+const HUG_KEY = 'last-seen-hugs-v1';
+
+function readStorage(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStorage(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+
+let progress = readStorage(SAFE_KEY, { chapter: 0, index: 0, completed: [] });
+let theme = readStorage(THEME_KEY, null);
+let hugCount = readStorage(HUG_KEY, 11);
+let skipAnimation = readStorage('last-seen-skip-v1', false);
+let revealTimer = null;
+let revealGeneration = 0;
+let messagesSent = 0;
+let readStarted = Date.now();
+
+if (!theme) theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+document.documentElement.dataset.theme = theme;
+
+function icon(name) {
+  const icons = {
+    moon: '<svg viewBox="0 0 24 24"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>',
+    heart: '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
+    replay: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>'
+  };
+  return icons[name] || '';
+}
+
+function escapeHtml(value) {
+  const div = document.createElement('div');
+  div.textContent = value;
+  return div.innerHTML;
+}
+
+function headerStatus(chapterIndex, statusOverride) {
+  if (statusOverride) return statusOverride;
+  if (chapterIndex === 8) return 'last seen today at 4:28 a.m.';
+  if (chapterIndex === 5) return 'online';
+  return 'online';
+}
+
+function shell(inner, chapterIndex = null) {
+  $app.innerHTML = `
+    <main class="app-shell ${chapterIndex !== null ? 'reader-shell' : ''}">
+      ${inner}
+    </main>
+  `;
+}
+
+function renderLanding() {
+  const completed = new Set(progress.completed || []);
+  shell(`
+    <section class="landing" aria-labelledby="landing-title">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme">${theme === 'dark' ? icon('sun') : icon('moon')}</button>
+      <div class="cover-art" aria-label="Last Seen cover art">
+        <div class="cover-orb orb-one"></div>
+        <div class="cover-orb orb-two"></div>
+        <div class="cover-stars"></div>
+        <div class="cover-phone"><div class="cover-notch"></div><div class="cover-bubble left">I miss you.</div><div class="cover-bubble right">I miss you too.</div></div>
+      </div>
+      <p class="eyebrow">A love story told in messages</p>
+      <h1 id="landing-title">Last Seen</h1>
+      <p class="tagline">Nine chapters. Two phones. One quiet beginning.</p>
+      <div class="landing-actions">
+        <button class="primary-button" id="start-button" type="button">Start reading</button>
+        ${progress.chapter > 0 || progress.index > 0 ? '<button class="secondary-button" id="continue-button" type="button">Continue</button>' : ''}
+      </div>
+      <nav class="chapter-list" aria-label="Chapters">
+        ${chapters.map((chapter, index) => `
+          <button class="chapter-row ${completed.has(index) ? 'completed' : ''}" type="button" data-chapter="${index}">
+            <span class="chapter-number">${String(index + 1).padStart(2, '0')}</span>
+            <span class="chapter-name">${escapeHtml(chapter.title)}</span>
+            ${completed.has(index) ? '<span class="chapter-check" aria-label="Completed">✓</span>' : icon('chevron')}
+          </button>`).join('')}
+      </nav>
+      <footer>A work of fiction. Any resemblance to real people is coincidental.</footer>
+    </section>
+  `);
+  document.querySelector('#theme-toggle').addEventListener('click', toggleTheme);
+  document.querySelector('#start-button').addEventListener('click', () => startReading(0, 0));
+  document.querySelector('#continue-button')?.addEventListener('click', () => startReading(progress.chapter, progress.index));
+  document.querySelectorAll('[data-chapter]').forEach(button => button.addEventListener('click', () => startReading(Number(button.dataset.chapter), 0)));
+}
+
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  writeStorage(THEME_KEY, theme);
+  renderLanding();
+}
+
+function startReading(chapterIndex, itemIndex = 0) {
+  if (chapterIndex >= chapters.length) return renderEnd();
+  progress.chapter = chapterIndex;
+  progress.index = itemIndex;
+  readStarted = Date.now();
+  writeStorage(SAFE_KEY, progress);
+  renderReader(chapterIndex, itemIndex);
+}
+
+function renderReader(chapterIndex, itemIndex) {
+  revealGeneration++;
+  clearTimeout(revealTimer);
+  const chapter = chapters[chapterIndex];
+  shell(`
+    <section class="reader" aria-label="Chapter ${chapterIndex + 1}: ${escapeHtml(chapter.title)}">
+      <header class="chat-header">
+        <button class="back-button" id="back-button" type="button" aria-label="Back to chapter list">‹</button>
+        <div class="avatar" aria-hidden="true">A<span></span></div>
+        <div class="chat-person">
+          <strong>Amara</strong>
+          <small id="chat-status">${headerStatus(chapterIndex)}</small>
+        </div>
+        <button class="hug-bank" id="hug-bank" type="button" aria-label="${hugCount} hugs owed">
+          ${icon('heart')}<span id="hug-count">${hugCount}</span>
+        </button>
+        <button class="theme-toggle reader-theme" id="theme-toggle" type="button" aria-label="Toggle color theme">${theme === 'dark' ? icon('sun') : icon('moon')}</button>
+      </header>
+      <div class="chapter-bar">
+        <span>Chapter ${chapterIndex + 1} of 9</span>
+        <strong>${escapeHtml(chapter.title)}</strong>
+      </div>
+      <div class="controls">
+        <label class="skip-control"><input type="checkbox" id="skip-animation" ${skipAnimation ? 'checked' : ''}/> <span>Skip animation</span></label>
+        <button class="reveal-all" id="reveal-all" type="button">Reveal all</button>
+      </div>
+      <div class="chat-scroll" id="chat-scroll" aria-live="polite" aria-label="Story messages">
+        <div class="reveal-cue" id="reveal-cue">Tap anywhere to reveal</div>
+      </div>
+      <div class="reader-footer">
+        <button class="next-chapter" id="next-chapter" type="button" hidden>Next chapter ${icon('chevron')}</button>
+      </div>
+    </section>
+  `, chapterIndex);
+
+  document.querySelector('#back-button').addEventListener('click', renderLanding);
+  document.querySelector('#theme-toggle').addEventListener('click', toggleThemeReader);
+  document.querySelector('#skip-animation').addEventListener('change', event => {
+    skipAnimation = event.target.checked;
+    writeStorage('last-seen-skip-v1', skipAnimation);
+  });
+  document.querySelector('#hug-bank').addEventListener('click', heartPulse);
+  document.querySelector('#reveal-all').addEventListener('click', revealAll);
+  document.querySelector('#next-chapter').addEventListener('click', nextChapter);
+
+  const chat = document.querySelector('#chat-scroll');
+  const showNext = () => revealNext(chapterIndex, itemIndex);
+  chat.addEventListener('click', showNext);
+  document.addEventListener('keydown', handleReaderKey);
+
+  let revealed = 0;
+  if (itemIndex > 0) {
+    for (let i = 0; i < itemIndex && i < chapter.items.length; i++) addItem(chapter.items[i], i, chapterIndex);
+  }
+  revealed = itemIndex;
+
+  function revealNext(chapterIndex, startingIndex) {
+    if (revealed >= chapter.items.length) return;
+    const item = chapter.items[revealed];
+    revealGeneration++;
+    const currentGeneration = revealGeneration;
+    document.querySelector('#reveal-cue')?.classList.add('hidden');
+    if (item.type === 'msg' || item.type === 'special') {
+      const typing = createTyping(item.from || 'tobi');
+      chat.appendChild(typing);
+      scrollChat();
+      const delay = skipAnimation ? 0 : Math.min(1200, 600 + item.text.length * 18);
+      clearTimeout(revealTimer);
+      revealTimer = setTimeout(() => {
+        if (currentGeneration !== revealGeneration) return;
+        typing.remove();
+        addItem(item, revealed, chapterIndex);
+        revealed++;
+        progress.index = revealed;
+        writeStorage(SAFE_KEY, progress);
+        if (revealed >= chapter.items.length) chapterComplete(chapterIndex);
+      }, delay);
+    } else {
+      addItem(item, revealed, chapterIndex);
+      revealed++;
+      progress.index = revealed;
+      writeStorage(SAFE_KEY, progress);
+      if (revealed >= chapter.items.length) chapterComplete(chapterIndex);
+    }
+  }
+
+  function revealAll() {
+    revealGeneration++;
+    clearTimeout(revealTimer);
+    document.querySelector('#reveal-cue')?.classList.add('hidden');
+    while (revealed < chapter.items.length) {
+      addItem(chapter.items[revealed], revealed, chapterIndex);
+      revealed++;
+    }
+    progress.index = revealed;
+    writeStorage(SAFE_KEY, progress);
+    chapterComplete(chapterIndex);
+  }
+}
+
+function handleReaderKey(event) {
+  if (event.key === ' ' || event.key === 'Enter') {
+    event.preventEvent?.();
+    event.preventDefault();
+    document.querySelector('#chat-scroll')?.click();
+  }
+}
+
+function toggleThemeReader() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  writeStorage(THEME_KEY, theme);
+  const button = document.querySelector('#theme-toggle');
+  if (button) button.innerHTML = theme === 'dark' ? icon('sun') : icon('moon');
+}
+
+function createTyping(from) {
+  const el = document.createElement('div');
+  el.className = `typing-row ${from}`;
+  el.setAttribute('aria-label', `${from === 'tobi' ? 'Tobi' : 'Amara'} is typing`);
+  el.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+  return el;
+}
+
+function isFourMoment(text) {
+  return /\bfour\b|(?<!\d)4(?!\d)|\b[0-9]{1,2}:[0-9]{2}\b/.test(text.toLowerCase());
+}
+
+function addItem(item, index, chapterIndex) {
+  const chat = document.querySelector('#chat-scroll');
+  if (!chat) return;
+  if (item.type === 'narration') {
+    const card = document.createElement('div');
+    card.className = 'story-card';
+    card.textContent = item.text;
+    if (chapterIndex === 7 && item.text === 'Four.') {
+      card.classList.add('four-highlight');
+      document.querySelectorAll('.four-glow').forEach(el => el.classList.add('four-highlight'));
+    }
+    chat.appendChild(card);
+  } else if (item.type === 'event') {
+    if (item.name === 'notification') {
+      const notice = document.createElement('div');
+      notice.className = 'notification-card';
+      notice.innerHTML = `<div class="notice-label">MESSAGES</div><strong>${escapeHtml(item.text)}</strong><button type="button">Yes</button>`;
+      notice.querySelector('button').addEventListener('click', event => {
+        event.stopPropagation();
+        notice.remove();
+      });
+      chat.appendChild(notice);
+    } else if (item.name === 'status_online') {
+      const status = document.querySelector('#chat-status');
+      if (status) {
+        status.textContent = 'online';
+        status.classList.add('online-pop');
+      }
+    }
+  } else if (item.type === 'special') {
+    const bubble = createBubble('tobi', item.text, item.time, false);
+    bubble.classList.add('four-bubble');
+    bubble.querySelector('.bubble')?.addEventListener('click', event => {
+      event.stopPropagation();
+      bubble.classList.add('revealed');
+      let card = bubble.nextElementSibling;
+      if (!card || !card.classList.contains('special-card')) {
+        card = document.createElement('div');
+        card.className = 'special-card';
+        card.textContent = item.reveals;
+        bubble.insertAdjacentElement('afterend', card);
+      }
+    });
+    chat.appendChild(bubble);
+  } else {
+    const bubble = createBubble(item.from, item.text, item.time, true);
+    if (isFourMoment(item.text)) bubble.classList.add('four-glow');
+    chat.appendChild(bubble);
+  }
+  scrollChat();
+}
+
+function createBubble(from, text, time, count) {
+  const row = document.createElement('div');
+  row.className = `message-row ${from}`;
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = `<span class="bubble-text">${escapeHtml(text)}</span>`;
+  const meta = document.createElement('span');
+  meta.className = 'bubble-meta';
+  meta.innerHTML = `<time>${escapeHtml(time || '')}</time><span class="ticks" aria-label="Read">✓✓</span>`;
+  bubble.appendChild(meta);
+  row.appendChild(bubble);
+  if (count) messagesSent++;
+  return row;
+}
+
+function scrollChat() {
+  requestAnimationFrame(() => {
+    const chat = document.querySelector('#chat-scroll');
+    chat?.scrollTo({ top: chat.scrollHeight, behavior: skipAnimation ? 'auto' : 'smooth' });
+  });
+}
+
+function chapterComplete(chapterIndex) {
+  const next = document.querySelector('#next-chapter');
+  if (!next) return;
+  const completed = new Set(progress.completed || []);
+  completed.add(chapterIndex);
+  progress.completed = [...completed];
+  if (progress.chapter === chapterIndex) progress.index = chapters[chapterIndex].items.length;
+  writeStorage(SAFE_KEY, progress);
+  next.hidden = false;
+  next.textContent = chapterIndex === chapters.length - 1 ? 'The end →' : `Next chapter: ${chapters[chapterIndex + 1].title} →`;
+}
+
+function nextChapter() {
+  document.removeEventListener('keydown', handleReaderKey);
+  if (progress.chapter >= chapters.length - 1) renderEnd();
+  else startReading(progress.chapter + 1, 0);
+}
+
+function heartPulse() {
+  hugCount = Math.max(0, hugCount - 1);
+  writeStorage(HUG_KEY, hugCount);
+  const count = document.querySelector('#hug-count');
+  if (count) count.textContent = hugCount;
+  const bank = document.querySelector('#hug-bank');
+  bank?.classList.remove('pulsing');
+  void bank?.offsetWidth;
+  bank?.classList.add('pulsing');
+  const heart = document.createElement('span');
+  heart.className = 'floating-heart';
+  heart.textContent = '♥';
+  bank?.appendChild(heart);
+  setTimeout(() => heart.remove(), 900);
+}
+
+function renderEnd() {
+  document.removeEventListener('keydown', handleReaderKey);
+  const hours = Math.max(0.1, (Date.now() - readStarted) / 3600000);
+  shell(`
+    <section class="end-screen" aria-labelledby="end-title">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme">${theme === 'dark' ? icon('sun') : icon('moon')}</button>
+      <div class="end-heart">${icon('heart')}</div>
+      <p class="eyebrow">The last message</p>
+      <h1 id="end-title">THE END</h1>
+      <div class="notification-card end-notice">
+        <div class="notice-label">MESSAGES</div>
+        <strong>Resend last messages?</strong>
+        <button type="button" id="notice-replay">Yes</button>
+      </div>
+      <div class="stats" aria-label="Reading statistics">
+        <div><strong>${messagesSent}</strong><span>Messages sent</span></div>
+        <div><strong>${hours.toFixed(1)}</strong><span>Hours read</span></div>
+      </div>
+      <button class="primary-button replay-button" id="replay-button" type="button">${icon('replay')} Replay the story</button>
+      <p class="credit">Made with love</p>
+      <footer>A work of fiction. Any resemblance to real people is coincidental.</footer>
+    </section>
+  `);
+  document.querySelector('#theme-toggle').addEventListener('click', toggleTheme);
+  document.querySelector('#notice-replay').addEventListener('click', replay);
+  document.querySelector('#replay-button').addEventListener('click', replay);
+}
+
+function replay() {
+  progress = { chapter: 0, index: 0, completed: [] };
+  messagesSent = 0;
+  readStarted = Date.now();
+  writeStorage(SAFE_KEY, progress);
+  startReading(0, 0);
+}
+
+renderLanding();
+</script>
+</body>
+</html>
