@@ -145,7 +145,7 @@ h1 { margin: 0; font-family: "Lora", Georgia, serif; font-style: italic; font-si
 footer { margin-top: auto; max-width: 300px; color: var(--muted); font-size: 10px; line-height: 1.6; }
 
 .reader-shell { max-width: 620px; }
-.reader { min-height: 100dvh; display: grid; grid-template-rows: auto auto auto 1fr auto; background: linear-gradient(180deg, rgba(18,20,42,.18), rgba(38,30,76,.28)); }
+.reader { min-height: 100dvh; display: grid; grid-template-rows: auto auto 3px auto 1fr auto; background: linear-gradient(180deg, rgba(18,20,42,.18), rgba(38,30,76,.28)); }
 .chat-header {
   position: sticky;
   top: 0;
@@ -188,11 +188,16 @@ footer { margin-top: auto; max-width: 300px; color: var(--muted); font-size: 10p
 .floating-heart { position:absolute; left:50%; top:-4px; color:var(--amara); animation: floatHeart .9s ease forwards; font-size:18px; }
 .reader-theme { right:12px; top:50%; transform:translateY(-50%); width:38px; height:38px; }
 .chapter-bar { min-height:48px; display:flex; align-items:center; justify-content:space-between; padding:8px 16px; color:var(--muted); font-size:11px; border-bottom:1px solid rgba(185,179,242,.08); }
+.chapter-jump-label { display:flex; align-items:center; gap:5px; }
+.chapter-jump-label select { width:68px; border:0; border-radius:8px; padding:4px 3px; color:var(--lavender); background:rgba(185,179,242,.10); font-size:10px; }
 .chapter-bar strong { font-family:"Lora",Georgia,serif; font-style:italic; color:var(--lavender); font-size:13px; }
+.reading-progress { width:100%; height:3px; background:rgba(185,179,242,.10); }
+.reading-progress span { display:block; height:100%; background:linear-gradient(90deg,var(--amara),var(--lavender)); transition:width .35s ease; }
 .controls { height:42px; display:flex; align-items:center; justify-content:flex-end; gap:12px; padding:6px 12px; }
 .skip-control { margin-right:auto; display:flex; align-items:center; gap:6px; color:var(--muted); font-size:11px; }
 .skip-control input { accent-color:var(--amara); }
 .reveal-all { border:0; background:transparent; color:var(--lavender); font-size:11px; }
+.gesture-hint { color:var(--muted); font-size:9px; white-space:nowrap; }
 .chat-scroll {
   height: calc(100dvh - 234px);
   min-height: 320px;
@@ -237,6 +242,14 @@ footer { margin-top: auto; max-width: 300px; color: var(--muted); font-size: 10p
 .bubble-meta { min-height:14px; display:flex; justify-content:flex-end; align-items:center; gap:5px; margin-top:3px; font-size:8px; opacity:.72; }
 .bubble-meta time { white-space:nowrap; }
 .ticks { letter-spacing:-3px; padding-right:3px; color:#75A7FF; }
+.react-trigger { width:18px; height:18px; padding:0; display:grid; place-items:center; border:0; border-radius:50%; color:inherit; background:transparent; opacity:.7; font-size:14px; line-height:1; }
+.react-trigger:hover, .react-trigger:focus-visible { opacity:1; background:rgba(185,179,242,.24); }
+.reaction-picker { position:absolute; z-index:5; bottom:calc(100% + 5px); right:0; display:flex; gap:3px; padding:5px; border:1px solid rgba(185,179,242,.18); border-radius:18px; background:var(--glass); box-shadow:0 10px 24px rgba(0,0,0,.24); backdrop-filter:blur(12px); animation:itemIn .18s ease both; }
+.message-row.tobi .reaction-picker { right:auto; left:0; }
+.reaction-picker button { width:32px; height:32px; padding:0; border:0; border-radius:50%; background:transparent; font-size:19px; transition:transform .15s ease,background .15s ease; }
+.reaction-picker button:hover, .reaction-picker button:focus-visible { background:rgba(244,168,184,.16); transform:scale(1.18); }
+.reaction-chip { position:absolute; right:6px; bottom:-9px; z-index:2; min-width:24px; height:24px; display:grid; place-items:center; border:2px solid var(--night-1); border-radius:50%; background:var(--glass); box-shadow:var(--bubble-shadow); font-size:13px; animation:reactionPop .24s cubic-bezier(.2,1.6,.4,1) both; }
+.message-row.tobi .reaction-chip { right:auto; left:6px; }
 .four-glow { filter: drop-shadow(0 0 8px rgba(244,168,184,.2)); }
 .four-highlight {
   border-radius: 15px;
@@ -280,6 +293,7 @@ footer { margin-top: auto; max-width: 300px; color: var(--muted); font-size: 10p
 @keyframes floatHeart { 0%{opacity:0;transform:translate(-50%,8px) scale(.7)} 30%{opacity:1} 100%{opacity:0;transform:translate(-50%,-38px) scale(1.15)} }
 @keyframes statusPop { 50%{color:var(--amara);transform:scale(1.06)} }
 @keyframes fourFlash { 0%,100%{box-shadow:0 0 26px rgba(244,168,184,.28)} 50%{box-shadow:0 0 42px rgba(244,168,184,.48)} }
+@keyframes reactionPop { from{transform:scale(.3);opacity:0} to{transform:scale(1);opacity:1} }
 
 @media (min-width: 700px) {
   .app-shell { border-left:1px solid rgba(185,179,242,.08); border-right:1px solid rgba(185,179,242,.08); }
@@ -403,6 +417,7 @@ function toggleTheme() {
 
 function startReading(chapterIndex, itemIndex = 0) {
   if (chapterIndex >= chapters.length) return renderEnd();
+  document.removeEventListener('keydown', handleReaderKey);
   progress.chapter = chapterIndex;
   progress.index = itemIndex;
   readStarted = Date.now();
@@ -429,12 +444,20 @@ function renderReader(chapterIndex, itemIndex) {
         <button class="theme-toggle reader-theme" id="theme-toggle" type="button" aria-label="Toggle color theme">${theme === 'dark' ? icon('sun') : icon('moon')}</button>
       </header>
       <div class="chapter-bar">
-        <span>Chapter ${chapterIndex + 1} of 9</span>
+        <label class="chapter-jump-label" for="chapter-jump">Chapter
+          <select id="chapter-jump" aria-label="Jump to chapter">
+            ${chapters.map((item, index) => `<option value="${index}" ${index === chapterIndex ? 'selected' : ''}>${index + 1} of 9</option>`).join('')}
+          </select>
+        </label>
         <strong>${escapeHtml(chapter.title)}</strong>
+      </div>
+      <div class="reading-progress" role="progressbar" aria-label="Chapter reading progress" aria-valuemin="0" aria-valuemax="${chapter.items.length}" aria-valuenow="${itemIndex}">
+        <span style="width:${Math.round(itemIndex / chapter.items.length * 100)}%"></span>
       </div>
       <div class="controls">
         <label class="skip-control"><input type="checkbox" id="skip-animation" ${skipAnimation ? 'checked' : ''}/> <span>Skip animation</span></label>
         <button class="reveal-all" id="reveal-all" type="button">Reveal all</button>
+        <span class="gesture-hint">tap or swipe ←</span>
       </div>
       <div class="chat-scroll" id="chat-scroll" aria-live="polite" aria-label="Story messages">
         <div class="reveal-cue" id="reveal-cue">Tap anywhere to reveal</div>
@@ -445,7 +468,10 @@ function renderReader(chapterIndex, itemIndex) {
     </section>
   `, chapterIndex);
 
-  document.querySelector('#back-button').addEventListener('click', renderLanding);
+  document.querySelector('#back-button').addEventListener('click', () => {
+    document.removeEventListener('keydown', handleReaderKey);
+    renderLanding();
+  });
   document.querySelector('#theme-toggle').addEventListener('click', toggleThemeReader);
   document.querySelector('#skip-animation').addEventListener('change', event => {
     skipAnimation = event.target.checked;
@@ -454,10 +480,32 @@ function renderReader(chapterIndex, itemIndex) {
   document.querySelector('#hug-bank').addEventListener('click', heartPulse);
   document.querySelector('#reveal-all').addEventListener('click', revealAll);
   document.querySelector('#next-chapter').addEventListener('click', nextChapter);
+  document.querySelector('#chapter-jump').addEventListener('change', event => {
+    const targetChapter = Number(event.target.value);
+    if (targetChapter !== chapterIndex) startReading(targetChapter, 0);
+  });
 
   const chat = document.querySelector('#chat-scroll');
   const showNext = () => revealNext(chapterIndex, itemIndex);
   chat.addEventListener('click', showNext);
+  let touchStart = null;
+  chat.addEventListener('pointerdown', event => {
+    touchStart = { x: event.clientX, y: event.clientY };
+  }, { passive: true });
+  chat.addEventListener('pointerup', event => {
+    if (!touchStart) return;
+    const deltaX = event.clientX - touchStart.x;
+    const deltaY = event.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(deltaX) < 70 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return;
+    event.preventDefault();
+    if (deltaX < 0) {
+      if (revealed >= chapter.items.length) nextChapter();
+      else revealNext(chapterIndex, itemIndex);
+    } else {
+      document.querySelector('#back-button')?.click();
+    }
+  });
   document.addEventListener('keydown', handleReaderKey);
 
   let revealed = 0;
@@ -485,6 +533,7 @@ function renderReader(chapterIndex, itemIndex) {
         revealed++;
         progress.index = revealed;
         writeStorage(SAFE_KEY, progress);
+        updateReadingProgress(revealed, chapter.items.length);
         if (revealed >= chapter.items.length) chapterComplete(chapterIndex);
       }, delay);
     } else {
@@ -492,6 +541,7 @@ function renderReader(chapterIndex, itemIndex) {
       revealed++;
       progress.index = revealed;
       writeStorage(SAFE_KEY, progress);
+      updateReadingProgress(revealed, chapter.items.length);
       if (revealed >= chapter.items.length) chapterComplete(chapterIndex);
     }
   }
@@ -506,16 +556,24 @@ function renderReader(chapterIndex, itemIndex) {
     }
     progress.index = revealed;
     writeStorage(SAFE_KEY, progress);
+    updateReadingProgress(revealed, chapter.items.length);
     chapterComplete(chapterIndex);
   }
 }
 
 function handleReaderKey(event) {
+  if (event.target.closest('button, input, select, textarea, a, [contenteditable="true"]')) return;
   if (event.key === ' ' || event.key === 'Enter') {
-    event.preventEvent?.();
     event.preventDefault();
     document.querySelector('#chat-scroll')?.click();
   }
+}
+
+function updateReadingProgress(revealed, total) {
+  const bar = document.querySelector('.reading-progress');
+  if (!bar) return;
+  bar.setAttribute('aria-valuenow', String(revealed));
+  bar.firstElementChild.style.width = `${Math.round(revealed / total * 100)}%`;
 }
 
 function toggleThemeReader() {
@@ -598,11 +656,46 @@ function createBubble(from, text, time, count) {
   bubble.innerHTML = `<span class="bubble-text">${escapeHtml(text)}</span>`;
   const meta = document.createElement('span');
   meta.className = 'bubble-meta';
-  meta.innerHTML = `<time>${escapeHtml(time || '')}</time><span class="ticks" aria-label="Read">✓✓</span>`;
+  meta.innerHTML = `<time>${escapeHtml(time || '')}</time><span class="ticks" aria-label="Read">✓✓</span><button class="react-trigger" type="button" aria-label="React to message" title="React">＋</button>`;
   bubble.appendChild(meta);
   row.appendChild(bubble);
+  const reactTrigger = bubble.querySelector('.react-trigger');
+  reactTrigger.addEventListener('click', event => {
+    event.stopPropagation();
+    toggleReactionPicker(row);
+  });
   if (count) messagesSent++;
   return row;
+}
+
+function toggleReactionPicker(row) {
+  document.querySelectorAll('.reaction-picker').forEach(picker => picker.remove());
+  const picker = document.createElement('div');
+  picker.className = 'reaction-picker';
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', 'Choose a reaction');
+  ['🤍', '❤️', '😂', '😭', '🥹', '✨'].forEach(reaction => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = reaction;
+    button.setAttribute('aria-label', `React ${reaction}`);
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      let chip = row.querySelector('.reaction-chip');
+      if (!chip) {
+        chip = document.createElement('span');
+        chip.className = 'reaction-chip';
+        chip.setAttribute('aria-live', 'polite');
+        row.appendChild(chip);
+      }
+      chip.textContent = reaction;
+      chip.setAttribute('aria-label', `Reaction: ${reaction}`);
+      picker.remove();
+    });
+    picker.appendChild(button);
+  });
+  row.appendChild(picker);
+  picker.querySelector('button')?.focus();
 }
 
 function scrollChat() {
